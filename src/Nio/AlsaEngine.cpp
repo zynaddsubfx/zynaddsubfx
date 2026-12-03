@@ -282,9 +282,12 @@ short *AlsaEngine::interleave(const Stereo<float *> &smps)
     for(int frame = 0; frame < bufferSize; ++frame) { // with a nod to libsamplerate ...
         float l = smps.l[frame];
         float r = smps.r[frame];
+        constexpr float maxS16 = 32767.0f / 32768.0f;
         if(isOutputCompressionEnabled)
             stereoCompressor(synth.samplerate, audio.peaks[0], l, r);
 
+        l = isnan(l) ? 0.0f : fmin(fmax(l, -1.0f), maxS16);
+        r = isnan(r) ? 0.0f : fmin(fmax(r, -1.0f), maxS16);
         scaled = l * (8.0f * 0x10000000);
         shortInterleaved[idx++] = (short int)(lrint(scaled) >> 16);
         scaled = r * (8.0f * 0x10000000);
