@@ -36,7 +36,7 @@ jobs:
                     ",
             configext: "cmake -B build -DCompileExtensiveTests=ON ..",
             build: "cmake --build build --config RelWithDebInfo | Tee-Object build.log",
-            dump-libs: 'Select-String -Path build.log -Pattern "\.lib" | Set-Content linked-libs.txt',
+            dump-libs: 'Select-String -Path build.log -Pattern "\.lib" | Set-Content linked-libraries.txt',
             test: "ctest --output-on-failure --test-dir build -C RelWithDebInfo",
             # re-use build dir, to avoid rebuilding deps with vcpkg
             config-fusion: "cmake
@@ -130,17 +130,9 @@ jobs:
       - name: make
         if: ${{ matrix.config.enabled == 1 }}
         run: ${{ matrix.config.build }}
-      - name: upload linked libs
-        uses: actions/upload-artifact@v7
-        with:
-          name: linked-libraries
-          path: linked-libraries.txt
-      - name: dumpbin-dependencies
+      - name: dump linked libs
         if: ${{ matrix.config.os == 'windows-latest' }}
-        shell: cmd
-        run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          dumpbin /DEPENDENTS build\src\RelWithDebInfo\zynaddsubfx.exe
+        run: ${{ matrix.config.dump-libs }
       - name: make test
         if: ${{ matrix.config.enabled == 1 }}
         run: ${{ matrix.config.test }}
@@ -150,17 +142,46 @@ jobs:
       - name: make-fusion
         if: ${{ matrix.config.enabled == 1 }}
         run: ${{ matrix.config.build-fusion }}
+      - name: dumpbin-dependencies
+        if: ${{ matrix.config.os == 'windows-latest' }}
+        shell: cmd
+        run: |
+          if not exist build\src\RelWithDebInfo\zynaddsubfx.exe exit /b 1
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          dumpbin /DEPENDENTS build\src\RelWithDebInfo\zynaddsubfx.exe > dumpbin-dependencies.txt
       - name: objdump-dependencies
         if: ${{ matrix.config.name == 'MinGW (no-gui + zest)' }}
         run: |
+          test -f build-fusion/src/zynaddsubfx.exe
           x86_64-w64-mingw32-objdump -p build-fusion/src/zynaddsubfx.exe \
-            | grep "DLL Name"
+            | grep -F "DLL Name" > objdump-dependencies.txt
       - name: package-fusion
         if: ${{ matrix.config.enabled == 1 }}
         run: ${{ matrix.config.pack-fusion }}
-      - name: upload-artifacts
+      - name: upload dependency reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependencies-${{ matrix.config.name }}
+          path: |
+            dumpbin-dependencies.txt
+            objdump-dependencies.txt
+          if-no-files-found: ignore
+      - name: upload Windows executable
         if: ${{ matrix.config.enabled == 1 && matrix.config['pack-fusion-path'] }}
         uses: actions/upload-artifact@v7
         with:
           name: windows
           path: ${{ matrix.config.pack-fusion-path }}
+      - name: upload vcpkg SBOM
+        if: ${{ matrix.config.os == 'windows-latest' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: vcpkg-sbom
+          path: C:/vcpkg/installed/x64-windows/share/*/vcpkg.spdx.json
+          if-no-files-found: warn
+      - name: upload linked libs
+        uses: actions/upload-artifact@v7
+        with:
+          name: linked-libraries-${{ matrix.config.name }}
+          path: linked-libraries.txt
+          if-no-files-found: ignore
