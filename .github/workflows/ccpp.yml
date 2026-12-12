@@ -132,7 +132,7 @@ jobs:
         run: ${{ matrix.config.build }}
       - name: dump linked libs
         if: ${{ matrix.config.os == 'windows-latest' }}
-        run: ${{ matrix.config.dump-libs }
+        run: ${{ matrix.config.dump-libs }}
       - name: make test
         if: ${{ matrix.config.enabled == 1 }}
         run: ${{ matrix.config.test }}
