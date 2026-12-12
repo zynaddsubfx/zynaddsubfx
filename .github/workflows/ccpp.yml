@@ -142,6 +142,11 @@ jobs:
       - name: make-fusion
         if: ${{ matrix.config.enabled == 1 }}
         run: ${{ matrix.config.build-fusion }}
+      - name: Setup MSVC environment
+        if: ${{ matrix.config.os == 'windows-latest' }}
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
       - name: dumpbin-dependencies
         if: ${{ matrix.config.os == 'windows-latest' }}
         shell: cmd
