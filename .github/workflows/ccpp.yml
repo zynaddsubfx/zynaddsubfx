@@ -160,6 +160,15 @@ jobs:
           test -f build-fusion/src/zynaddsubfx.exe
           x86_64-w64-mingw32-objdump -p build-fusion/src/zynaddsubfx.exe \
             | grep -F "DLL Name" > objdump-dependencies.txt
+      - name: Install NSIS
+        if: ${{ matrix.config.os == 'windows-latest' }}
+        run: choco install nsis -y
+      - name: Check NSIS
+        if: ${{ matrix.config.os == 'windows-latest' }}
+        shell: cmd
+        run: |
+          where makensis
+          makensis /VERSION
       - name: package-fusion
         if: ${{ matrix.config.enabled == 1 }}
         run: ${{ matrix.config.pack-fusion }}
