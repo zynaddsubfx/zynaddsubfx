@@ -203,29 +203,17 @@ jobs:
           Write-Host "`nSBOM-related files:"
           Get-ChildItem "$env:VCPKG_ROOT" -Filter "*spdx*" -Recurse -ErrorAction SilentlyContinue |
             Select-Object -ExpandProperty FullName
-      - name: Find vcpkg SBOM files
-        if: ${{ matrix.config.os == 'windows-latest' }}
+      - name: Find SBOM files
         shell: pwsh
         run: |
-          $roots = @(
-            "C:\vcpkg\installed",
-            "$env:GITHUB_WORKSPACE\vcpkg_installed",
-            "$env:VCPKG_ROOT\installed"
-          )
-
-          foreach ($root in $roots) {
-            Write-Host "`nSearching: $root"
-            if (Test-Path $root) {
-              Get-ChildItem $root -Filter vcpkg.spdx.json -Recurse |
-                Select-Object -ExpandProperty FullName
-            }
-          }
+          Get-ChildItem build -Filter vcpkg.spdx.json -Recurse |
+            Select-Object -ExpandProperty FullName
       - name: upload vcpkg SBOM
         if: ${{ matrix.config.os == 'windows-latest' }}
         uses: actions/upload-artifact@v7
         with:
           name: vcpkg-sbom
-          path: vcpkg_installed/x64-windows/share/*/vcpkg.spdx.json
+          path: build/vcpkg_installed/x64-windows/share/*/vcpkg.spdx.json
           if-no-files-found: error
       - name: upload Windows installer
         if: ${{ matrix.config.os == 'windows-latest' }}
