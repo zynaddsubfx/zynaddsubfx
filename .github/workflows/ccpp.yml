@@ -50,7 +50,6 @@ jobs:
                     ",
             build-fusion: "cmake --build build --config RelWithDebInfo",
             pack-fusion: "cd build && cpack -G NSIS -C RelWithDebInfo",
-            pack-fusion-path: "build/src/zynaddsubfx.exe",
           }
           - {
             name: "MinGW (no-gui + zest)",
@@ -182,22 +181,40 @@ jobs:
             dumpbin-dependencies.txt
             objdump-dependencies.txt
           if-no-files-found: ignore
-      - name: upload Windows executable
-        if: ${{ matrix.config.enabled == 1 && matrix.config['pack-fusion-path'] }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: windows
-          path: ${{ matrix.config.pack-fusion-path }}
-      - name: upload vcpkg SBOM
-        if: ${{ matrix.config.os == 'windows-latest' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: vcpkg-sbom
-          path: C:/vcpkg/installed/x64-windows/share/*/vcpkg.spdx.json
-          if-no-files-found: warn
       - name: upload linked libs
         uses: actions/upload-artifact@v7
         with:
           name: linked-libraries-${{ matrix.config.name }}
           path: linked-libraries.txt
           if-no-files-found: ignore
+      - name: Find vcpkg SBOM files
+        if: ${{ matrix.config.os == 'windows-latest' }}
+        shell: pwsh
+        run: |
+          $roots = @(
+            "C:\vcpkg\installed",
+            "$env:GITHUB_WORKSPACE\vcpkg_installed",
+            "$env:VCPKG_ROOT\installed"
+          )
+
+          foreach ($root in $roots) {
+            Write-Host "`nSearching: $root"
+            if (Test-Path $root) {
+              Get-ChildItem $root -Filter vcpkg.spdx.json -Recurse |
+                Select-Object -ExpandProperty FullName
+            }
+          }
+      - name: upload vcpkg SBOM
+        if: ${{ matrix.config.os == 'windows-latest' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: vcpkg-sbom
+          path: vcpkg_installed/x64-windows/share/*/vcpkg.spdx.json
+          if-no-files-found: error
+      - name: upload Windows installer
+        if: ${{ matrix.config.os == 'windows-latest' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: build/*.exe
+          if-no-files-found: error
