@@ -141,6 +141,7 @@ jobs:
       - name: make-fusion
         if: ${{ matrix.config.enabled == 1 }}
         run: ${{ matrix.config.build-fusion }}
+      # Starting from here, only Windows/MinGW logs/packaging
       - name: Setup MSVC environment
         if: ${{ matrix.config.os == 'windows-latest' }}
         uses: ilammy/msvc-dev-cmd@v1
@@ -187,6 +188,21 @@ jobs:
           name: linked-libraries-${{ matrix.config.name }}
           path: linked-libraries.txt
           if-no-files-found: ignore
+      - name: Diagnose vcpkg
+        if: ${{ matrix.config.os == 'windows-latest' }}
+        shell: pwsh
+        run: |
+          Write-Host "VCPKG_ROOT=$env:VCPKG_ROOT"
+          Write-Host "VCPKG_INSTALLATION_ROOT=$env:VCPKG_INSTALLATION_ROOT"
+
+          vcpkg version
+
+          Write-Host "`nInstalled directory:"
+          Get-ChildItem "$env:VCPKG_ROOT\installed" -ErrorAction SilentlyContinue
+
+          Write-Host "`nSBOM-related files:"
+          Get-ChildItem "$env:VCPKG_ROOT" -Filter "*spdx*" -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -ExpandProperty FullName
       - name: Find vcpkg SBOM files
         if: ${{ matrix.config.os == 'windows-latest' }}
         shell: pwsh
