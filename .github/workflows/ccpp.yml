@@ -162,7 +162,9 @@ jobs:
             | grep -F "DLL Name" > objdump-dependencies.txt
       - name: Install NSIS
         if: ${{ matrix.config.os == 'windows-latest' }}
-        run: choco install nsis -y
+        run: |
+          choco install nsis -y
+          echo "C:\Program Files (x86)\NSIS" >> $env:GITHUB_PATH
       - name: Check NSIS
         if: ${{ matrix.config.os == 'windows-latest' }}
         shell: cmd
