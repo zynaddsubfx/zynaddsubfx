@@ -28,7 +28,15 @@
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_Tiled_Image.H>
 #include <FL/Fl_Dial.H>
+#ifdef _MSC_VER
+#include <cstdlib>
+static void errx(int rval, const char* errstr) {
+    std::fprintf(stderr, "zynaddsubfx: %s\n", errstr);
+    std::exit(rval);
+}
+#else
 #include <err.h>
+#endif
 #endif // NTK_GUI
 
 #ifndef NO_UI

@@ -34,8 +34,13 @@
 #include <unistd.h>
 #endif
 
-#define errx(...) {}
-#ifndef errx
+#ifdef _MSC_VER
+#include <cstdlib>
+static void errx(int rval, const char* errstr) {
+    std::fprintf(stderr, "zynaddsubfx: %s\n", errstr);
+    std::exit(rval);
+}
+#else
 #include <err.h>
 #endif
 

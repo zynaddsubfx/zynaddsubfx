@@ -18,9 +18,13 @@
 #include "Unison.h"
 #include "globals.h"
 
-#define errx(...) {}
-#define warnx(...) {}
-#ifndef errx
+#ifdef _MSC_VER
+#include <cstdlib>
+static void errx(int rval, const char* errstr) {
+    std::fprintf(stderr, "zynaddsubfx: %s\n", errstr);
+    std::exit(rval);
+}
+#else
 #include <err.h>
 #endif
 
