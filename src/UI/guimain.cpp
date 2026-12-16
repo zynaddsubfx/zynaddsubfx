@@ -59,14 +59,14 @@ int Pexitprogram=0;
 #include <FL/Fl_Tiled_Image.H>
 #include <FL/Fl_Dial.H>
 #include <FL/x.H>
-#ifdef _MSC_VER
+#if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
+#include <err.h>
+#else
 #include <cstdlib>
 static void errx(int rval, const char* errstr) {
     std::fprintf(stderr, "zynaddsubfx: %s\n", errstr);
     std::exit(rval);
 }
-#else
-#include <err.h>
 #endif
 #endif // NTK_GUI
 

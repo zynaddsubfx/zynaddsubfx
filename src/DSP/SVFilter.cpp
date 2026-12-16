@@ -18,14 +18,21 @@
 #include "../Misc/Util.h"
 #include "SVFilter.h"
 
-#ifdef _MSC_VER
-#include <cstdlib>
-static void errx(int rval, const char* errstr) {
-    std::fprintf(stderr, "zynaddsubfx: %s\n", errstr);
-    std::exit(rval);
-}
-#else
+#if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
 #include <err.h>
+#else
+#include <cstdio>
+#include <cstdarg>
+static void warnx(const char* fmt, ...) {
+    std::fprintf(stderr, "zynaddsubfx: ");
+
+    va_list args;
+    va_start(args, fmt);
+    std::vfprintf(stderr, fmt, args);
+    va_end(args);
+
+    std::fprintf(stderr, "\n");
+}
 #endif
 
 namespace zyn {

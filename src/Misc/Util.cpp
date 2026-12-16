@@ -31,7 +31,6 @@
     #include <cstdlib>
     #include <fcntl.h>
     #ifndef WIN32
-        #include <err.h>
         #include <pwd.h>
     #endif
 #endif
@@ -43,16 +42,6 @@
 
 #ifdef HAVE_SCHEDULER
 #include <sched.h>
-#endif
-
-#ifdef _MSC_VER
-#include <cstdlib>
-static void errx(int rval, const char* errstr) {
-    std::fprintf(stderr, "zynaddsubfx: %s\n", errstr);
-    std::exit(rval);
-}
-#else
-#include <err.h>
 #endif
 
 #include <rtosc/rtosc.h>
