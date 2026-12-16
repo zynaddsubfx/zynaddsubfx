@@ -34,11 +34,6 @@
 #include <unistd.h>
 #endif
 
-#define errx(...) {}
-#ifndef errx
-#include <err.h>
-#endif
-
 #include <rtosc/rtosc.h>
 
 namespace zyn {

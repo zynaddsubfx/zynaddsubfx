@@ -28,7 +28,15 @@
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_Tiled_Image.H>
 #include <FL/Fl_Dial.H>
+#if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
 #include <err.h>
+#else
+#include <cstdlib>
+static void errx(int rval, const char* errstr) {
+    std::fprintf(stderr, "zynaddsubfx: %s\n", errstr);
+    std::exit(rval);
+}
+#endif
 #endif // NTK_GUI
 
 #ifndef NO_UI

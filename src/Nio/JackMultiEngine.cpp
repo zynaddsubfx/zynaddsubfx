@@ -15,14 +15,14 @@
 #include <string>
 #include <cstring>
 #include <cstdio>
-#ifdef _MSC_VER
+#if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
+#include <err.h>
+#else
 #include <cstdlib>
 static void errx(int rval, const char* errstr) {
     std::fprintf(stderr, "zynaddsubfx: %s\n", errstr);
     std::exit(rval);
 }
-#else
-#include <err.h>
 #endif
 #include <cassert>
 

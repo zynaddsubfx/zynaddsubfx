@@ -11,6 +11,7 @@
 */
 #include "MiddleWare.h"
 
+#include <cstdarg>
 #include <cstring>
 #include <cstdio>
 #include <cstdlib>
@@ -57,10 +58,19 @@
 #include <queue>
 #include <chrono>
 
-#define errx(...) {}
-#define warnx(...) {}
-#ifndef errx
+#if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
 #include <err.h>
+#else
+static void warnx(const char* fmt, ...) {
+    std::fprintf(stderr, "zynaddsubfx: ");
+
+    va_list args;
+    va_start(args, fmt);
+    std::vfprintf(stderr, fmt, args);
+    va_end(args);
+
+    std::fprintf(stderr, "\n");
+}
 #endif
 
 namespace zyn {
