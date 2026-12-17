@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <fstream>
 
+#include <inttypes.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
@@ -27,13 +28,10 @@
 #ifdef HAVE_SCHEDULER
 #include <sched.h>
 #endif
-#ifndef _MSC_VER
+#ifdef _MSC_VER
+#include <windows.h>
+#else
 #include <unistd.h>
-#endif
-
-#define errx(...) {}
-#ifndef errx
-#include <err.h>
 #endif
 
 #include <rtosc/rtosc.h>
@@ -138,66 +136,54 @@ void set_realtime()
 }
 
 
-
-#ifdef WIN32
-#include <windows.h>
-
-//https://stackoverflow.com/questions/5801813/c-usleep-is-obsolete-workarounds-for-windows-mingw
-void os_usleep(long usec)
+std::uint32_t os_getpid()
 {
-    HANDLE timer;
-    LARGE_INTEGER ft;
-
-    ft.QuadPart = -(10*usec); // Convert to 100 nanosecond interval, negative value indicates relative time
-
-    timer = CreateWaitableTimer(NULL, TRUE, NULL);
-    SetWaitableTimer(timer, &ft, 0, NULL, NULL, 0);
-    WaitForSingleObject(timer, INFINITE);
-    CloseHandle(timer);
-}
+#ifdef _MSC_VER
+    return static_cast<std::uint32_t>(GetCurrentProcessId());
 #else
-
-void os_usleep(long length)
-{
-    usleep(length);
-}
+    return static_cast<std::uint32_t>(getpid());
 #endif
+}
 
-//!< maximum length a pid has on any POSIX system
+//!< maximum length a PID has on any kind of system
 //!< this is an estimation, but more than 12 looks insane
 constexpr std::size_t max_pid_len = 12;
 
-//!< safe pid length guess, posix conform
+//!< safe PID length guess
 std::size_t os_guess_pid_length()
 {
+#ifdef _MSC_VER
+    return 10;  // enough to store DWORD
+#else
+    static std::size_t cache = 0;
+    if (cache)
+        return cache;
     const char* pid_max_file = "/proc/sys/kernel/pid_max";
-    if(-1 == access(pid_max_file, R_OK)) {
-        return max_pid_len;
-    }
+    std::ifstream is(pid_max_file);
+    std::string s;
+    if(!(is >> s) || s.empty())
+        cache = max_pid_len;
     else {
-        std::ifstream is(pid_max_file);
-        if(!is.good())
-            return max_pid_len;
-        else {
-            std::string s;
-            is >> s;
-            for(const auto& c : s)
-                if(c < '0' || c > '9')
-                    return max_pid_len;
-            return std::min(s.length(), max_pid_len);
-        }
+        cache = std::min(s.length(), max_pid_len);
+        for(const auto& c : s)
+            if(c < '0' || c > '9')
+                cache = max_pid_len;
     }
+    return cache;
+#endif
 }
 
-//!< returns pid padded, posix conform
+//!< returns PID 0-padded
 std::string os_pid_as_padded_string()
 {
     char result_str[max_pid_len << 1];
     std::fill_n(result_str, max_pid_len, '0');
-    std::size_t written = snprintf(result_str + max_pid_len, max_pid_len,
-        "%d", (int)getpid());
+    int written = snprintf(result_str + max_pid_len, max_pid_len,
+        "%" PRIu32, os_getpid());
+    if (written < 0 || (std::size_t)written >= max_pid_len)
+        return {};
     // the below pointer should never cause segfaults:
-    return result_str + max_pid_len + written - os_guess_pid_length();
+    return result_str + max_pid_len + (std::size_t)written - os_guess_pid_length();
 }
 
 std::string legalizeFilename(std::string filename)
