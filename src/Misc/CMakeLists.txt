@@ -21,7 +21,9 @@ set(zynaddsubfx_misc_SRCS
     Misc/MemLocker.cpp
 )
 
-
+if(NOT ZYN_HAVE_ERR)
+    list(APPEND zynaddsubfx_misc_SRCS Misc/zynerr.cpp)
+endif()
 
 if(LashEnable)
 	set(zynaddsubfx_misc_SRCS

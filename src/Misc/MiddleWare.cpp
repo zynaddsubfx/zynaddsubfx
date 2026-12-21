@@ -11,7 +11,6 @@
 */
 #include "MiddleWare.h"
 
-#include <cstdarg>
 #include <cstring>
 #include <cstdio>
 #include <cstdlib>
@@ -36,6 +35,7 @@
 #include "MsgParsing.h"
 #include "Part.h"
 #include "PresetExtractor.h"
+#include "zynerr.h"
 #include "../Containers/MultiPseudoStack.h"
 #include "../Params/PresetsStore.h"
 #include "../Params/EnvelopeParams.h"
@@ -58,20 +58,6 @@
 #include <queue>
 #include <chrono>
 
-#if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
-#include <err.h>
-#else
-static void warnx(const char* fmt, ...) {
-    std::fprintf(stderr, "zynaddsubfx: ");
-
-    va_list args;
-    va_start(args, fmt);
-    std::vfprintf(stderr, fmt, args);
-    va_end(args);
-
-    std::fprintf(stderr, "\n");
-}
-#endif
 
 namespace zyn {
 
