@@ -16,6 +16,7 @@
 #include "FilterParams.h"
 #include "../Misc/Util.h"
 #include "../Misc/Time.h"
+#include "../Misc/zynerr.h"
 #include "../DSP/AnalogFilter.h"
 #include "../DSP/SVFilter.h"
 #include <cmath>
@@ -712,6 +713,10 @@ void FilterParams::getfromXML(XMLwrapper& xml)
     //filter parameters
     Pcategory    = xml.getpar127("category", Pcategory);
     Ptype        = xml.getpar127("type", Ptype);
+    if(    (Pcategory == 0 && Ptype > 8)
+        || (Pcategory == 2 && Ptype > 3) ) {
+        warnx("Impossible filter type encountered [%d]", Ptype);
+    }
     Pstages      = xml.getpar127("stages", Pstages);
     if(upgrade_3_0_2) {
         int Pfreq = xml.getpar127("freq", 0);

@@ -16,6 +16,8 @@
 
 namespace zyn {
 
+#cmakedefine ZYN_HAVE_ERR
+
 constexpr const char* fusion_dir = "@ZynFusionDir@";
 
 }

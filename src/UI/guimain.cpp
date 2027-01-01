@@ -59,7 +59,7 @@ int Pexitprogram=0;
 #include <FL/Fl_Tiled_Image.H>
 #include <FL/Fl_Dial.H>
 #include <FL/x.H>
-#include <err.h>
+#include "../Misc/zynerr.h"
 #endif // NTK_GUI
 
 #ifndef NO_UI

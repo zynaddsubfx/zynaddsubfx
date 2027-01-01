@@ -18,12 +18,6 @@
 #include "../Misc/Util.h"
 #include "SVFilter.h"
 
-#define errx(...) {}
-#define warnx(...) {}
-#ifndef errx
-#include <err.h>
-#endif
-
 namespace zyn {
 
 SVFilter::SVFilter(unsigned char Ftype, float Ffreq, float Fq,
@@ -173,9 +167,12 @@ float *SVFilter::getfilteroutfortype(SVFilter::fstage &x) {
         case 3:
             out = &x.notch;
             break;
+        // ... if you extend this list, also update the check
+        // in FilterParams::getFromXML()
         default:
+            // Impossible SVFilter type encountered
+            // Use fallback
             out = &x.low;
-            warnx("Impossible SVFilter type encountered [%d]", type);
     }
     return out;
 }

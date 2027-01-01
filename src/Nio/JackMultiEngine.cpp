@@ -14,7 +14,6 @@
 #include <jack/jack.h>
 #include <string>
 #include <cstring>
-#include <err.h>
 #include <cstdio>
 #include <cassert>
 
@@ -24,6 +23,7 @@
 #include "../Misc/Master.h"
 #include "../Misc/Part.h"
 #include "../Misc/MiddleWare.h"
+#include "../Misc/zynerr.h"
 
 #include "JackMultiEngine.h"
 

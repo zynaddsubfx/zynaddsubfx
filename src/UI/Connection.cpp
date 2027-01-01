@@ -23,12 +23,12 @@
 #include "common.H"
 #include "MasterUI.h"
 #include "../Misc/MiddleWare.h"
+#include "../Misc/zynerr.h"
 
 #ifdef NTK_GUI
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_Tiled_Image.H>
 #include <FL/Fl_Dial.H>
-#include <err.h>
 #endif // NTK_GUI
 
 #ifndef NO_UI

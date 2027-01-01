@@ -15,14 +15,9 @@
 #include <cstring>
 
 #include "../Misc/Allocator.h"
+#include "../Misc/zynerr.h"
 #include "Unison.h"
 #include "globals.h"
-
-#define errx(...) {}
-#define warnx(...) {}
-#ifndef errx
-#include <err.h>
-#endif
 
 namespace zyn {
 

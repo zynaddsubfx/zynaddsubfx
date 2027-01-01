@@ -57,6 +57,18 @@ else()
     find_package(PORTAUDIO)
 endif()
 
+include(CheckCXXSourceCompiles)
+
+check_cxx_source_compiles("
+    #include <err.h>
+
+    int main() {
+        warnx(\"test\");
+        errx(1, \"test\");
+        return 0;
+    }
+" ZYN_HAVE_ERR)
+
 CHECK_FUNCTION_EXISTS(sched_setscheduler HAVE_SCHEDULER)
 CHECK_CXX_SOURCE_COMPILES(
     "#include <future>
