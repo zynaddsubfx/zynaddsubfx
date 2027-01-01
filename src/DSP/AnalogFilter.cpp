@@ -259,6 +259,8 @@ AnalogFilter::Coeff AnalogFilter::computeCoeff(int type, float cutoff, float q,
             }
             order = 2;
             break;
+            // ... if you extend this list, also update the check
+            // in FilterParams::getFromXML()
         default: //wrong type
             assert(false && "wrong type for a filter");
             break;

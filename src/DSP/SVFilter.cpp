@@ -17,7 +17,6 @@
 #include <cassert>
 #include "../Misc/Util.h"
 #include "SVFilter.h"
-#include "../Misc/zynerr.h"
 
 namespace zyn {
 
@@ -168,9 +167,12 @@ float *SVFilter::getfilteroutfortype(SVFilter::fstage &x) {
         case 3:
             out = &x.notch;
             break;
+        // ... if you extend this list, also update the check
+        // in FilterParams::getFromXML()
         default:
+            // Impossible SVFilter type encountered
+            // Use fallback
             out = &x.low;
-            warnx("Impossible SVFilter type encountered [%d]", type);
     }
     return out;
 }
